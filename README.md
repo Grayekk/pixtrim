@@ -12,7 +12,11 @@
 
 <p align="center"><a href="#-polski">Polski</a> · <a href="#-english">English</a></p>
 
-<p align="center"><img src="docs/zrzut.png" width="760" alt="PixTrim – lista zdjęć, porównanie przed/po i ustawienia"></p>
+<p align="center">
+  <img src="docs/zrzut.png" width="640" alt="PixTrim na komputerze (ciemny motyw): lista zdjęć, porównanie przed/po i ustawienia / PixTrim on desktop (dark theme)">
+  &nbsp;
+  <img src="docs/zrzut-telefon.png" width="190" alt="PixTrim na telefonie (ciemny motyw) / PixTrim on a phone (dark theme)">
+</p>
 
 ---
 
