@@ -1,0 +1,22 @@
+{
+  "name": "pixtrim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PixTrim – darmowy konwerter i kompresor zdjęć działający w 100% lokalnie w przeglądarce. Narzędzia deweloperskie i testy (nic z node_modules nie trafia na stronę – biblioteki strony są w vendor/).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "check": "node tools/check.mjs",
+    "vendor": "node tools/vendor.mjs",
+    "assets": "node tools/render-assets.mjs",
+    "smoke": "node tools/smoke.mjs",
+    "serve": "node tools/serve.mjs 8080"
+  },
+  "devDependencies": {
+    "exifr": "7.1.3",
+    "fflate": "0.8.2",
+    "libheif-js": "1.23.7",
+    "playwright-core": "1.65.2"
+  }
+}

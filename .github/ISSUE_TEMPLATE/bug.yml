@@ -1,0 +1,54 @@
+name: "🐞 Błąd / Bug"
+description: "Coś w PixTrim nie działa tak, jak powinno. / Something in PixTrim doesn't work as it should."
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dziękujemy za zgłoszenie! **Nie załączaj prywatnych zdjęć** – zdjęcia mogą zawierać lokalizację GPS. Jeśli problem dotyczy konkretnego pliku, opisz go (format, telefon/aparat, wymiary, waga).
+        Thanks for reporting! **Don't attach private photos** – they may contain GPS location. If the problem is about a specific file, describe it (format, phone/camera, dimensions, size).
+  - type: textarea
+    id: what
+    attributes:
+      label: "Co się stało? / What happened?"
+      description: "Co zrobiłeś, czego oczekiwałeś, a co się stało? / What did you do, what did you expect and what happened?"
+      placeholder: "np. / e.g. Wrzuciłem 3 pliki HEIC z iPhone'a 15, po kliknięciu „Pobierz wszystko (ZIP)” nic się nie dzieje."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Której funkcji dotyczy? / Which feature?"
+      multiple: true
+      options:
+        - "Wgrywanie / Upload"
+        - "HEIC/HEIF"
+        - "Konwersja formatu / Format conversion"
+        - "Kompresja / Compression"
+        - "Zmieść w X MB / Fit into X MB"
+        - "Zmiana rozmiaru / Resize"
+        - "Metadane EXIF, GPS, orientacja / EXIF metadata, GPS, orientation"
+        - "Pobieranie, ZIP / Download, ZIP"
+        - "Offline / PWA"
+        - "Wygląd, tłumaczenie / Look, translation"
+        - "Inne / Other"
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: "Plik (bez załączania) / File (without attaching it)"
+      placeholder: "np. / e.g. HEIC, iPhone 15 Pro, 4032×3024, 2.8 MB"
+  - type: input
+    id: browser
+    attributes:
+      label: "Przeglądarka i system / Browser and OS"
+      placeholder: "np. / e.g. Chrome 131, Windows 11 · Safari, iOS 18"
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: "Błędy z konsoli (opcjonalnie) / Console errors (optional)"
+      description: "F12 → Console. Wklej czerwone komunikaty. / F12 → Console. Paste red messages."
+      render: text

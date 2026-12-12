@@ -1,0 +1,31 @@
+name: "💡 Pomysł / Idea"
+description: "Zaproponuj nową funkcję albo ulepszenie PixTrim. / Suggest a new feature or an improvement to PixTrim."
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dzięki za pomysł! PixTrim zawsze zostanie w 100% lokalne – bez serwera, kont i wysyłania plików.
+        Thanks for the idea! PixTrim will always stay 100% local – no server, no accounts, no uploads.
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Jaki problem to rozwiąże? / What problem would it solve?"
+      placeholder: "np. / e.g. Często muszę wysłać zdjęcia do urzędu jako PDF do 2 MB."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Jak to ma działać? / How should it work?"
+      placeholder: "np. / e.g. Przycisk „Zapisz jako PDF” obok ZIP."
+    validations:
+      required: true
+  - type: dropdown
+    id: importance
+    attributes:
+      label: "Jak bardzo tego potrzebujesz? / How much do you need it?"
+      options:
+        - "Przydałoby się / Nice to have"
+        - "Używałbym regularnie / I'd use it regularly"
+        - "Bez tego nie mogę korzystać z PixTrim / I can't use PixTrim without it"

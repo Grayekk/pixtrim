@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>PixTrim – konwerter i kompresor zdjęć w przeglądarce (HEIC, JPG, WebP, AVIF)</title>
+<meta name="description" content="Konwertuj HEIC na JPG, kompresuj, zmniejszaj i usuwaj metadane (GPS) ze zdjęć. Działa w 100% w przeglądarce – pliki nie opuszczają urządzenia. Za darmo, bez konta, działa offline.">
+<meta name="theme-color" content="#1ec8a5">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://grayekk.github.io/pixtrim/">
+<link rel="alternate" hreflang="pl" href="https://grayekk.github.io/pixtrim/?lang=pl">
+<link rel="alternate" hreflang="en" href="https://grayekk.github.io/pixtrim/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://grayekk.github.io/pixtrim/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PixTrim">
+<meta property="og:url" content="https://grayekk.github.io/pixtrim/">
+<meta property="og:title" content="PixTrim – zdjęcia: konwersja, kompresja, metadane. Lokalnie.">
+<meta property="og:description" content="HEIC → JPG, kompresja z podglądem, „zmieść w 1 MB”, zmiana rozmiaru i usuwanie GPS. Wszystko w przeglądarce, bez wysyłania plików.">
+<meta property="og:image" content="https://grayekk.github.io/pixtrim/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PixTrim","url":"https://grayekk.github.io/pixtrim/","description":"Darmowe narzędzie do zdjęć działające w 100% w przeglądarce: konwersja HEIC, JPG, PNG, WebP i AVIF, kompresja z podglądem przed i po, dopasowanie do limitu wagi, zmiana rozmiaru i usuwanie metadanych EXIF (GPS).","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","inLanguage":["pl","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"PLN"},"author":{"@type":"Person","name":"Grayekk","url":"https://grayekk.github.io/"},"license":"https://opensource.org/licenses/MIT"}</script>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#app" data-i18n="skip">Przejdź do narzędzia</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></symbol>
+  <symbol id="i-zip" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M11 6h1M11 9h1M11 12h1M10 15h3v3h-3z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M10 14 3 11l1.5-1.5 7 1 4-4.5a2 2 0 0 1 3 3L14 13l1 7-1.5 1.5-3-7"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+</svg>
+
+<header class="wrap top">
+  <a class="brand" href="./" aria-label="PixTrim – strona główna" data-i18n-al="homeLabel"><img src="logo.svg" alt="" width="36" height="36"><span class="wm" aria-hidden="true">PixTrim</span></a>
+  <nav class="lang" aria-label="Język / Language"><a href="?lang=pl" lang="pl" data-l="pl">PL</a><a href="?lang=en" lang="en" data-l="en">EN</a></nav>
+</header>
+
+<section class="wrap hero" id="hero">
+  <p class="kicker"><i aria-hidden="true"></i><span data-i18n="kicker">Za darmo · bez konta · bez wysyłania plików · działa offline</span></p>
+  <h1 data-i18n="h1">Zdjęcia: konwersja, kompresja i metadane – <em>w całości na Twoim urządzeniu</em></h1>
+  <p class="lead" data-i18n="lead">HEIC z iPhone’a na JPG, mniejsze pliki z podglądem „przed i po”, dopasowanie do limitu (np. 1 MB), zmiana rozmiaru i usuwanie lokalizacji GPS. Wiele zdjęć naraz, pobieranie jako ZIP.</p>
+</section>
+
+<main class="wrap work" id="app" tabindex="-1">
+  <div class="col">
+    <section class="card" id="start">
+      <h2 class="sr-only" data-i18n="hStart">Dodaj zdjęcia</h2>
+      <div class="drop" id="drop">
+        <svg class="drop-ico" aria-hidden="true"><use href="#i-upload"/></svg>
+        <p class="drop-t" data-i18n="dropT">Upuść zdjęcia tutaj</p>
+        <p class="drop-s" data-i18n="dropS">JPG, PNG, WebP, AVIF, GIF (pierwsza klatka) i HEIC/HEIF. Możesz dodać wiele plików naraz.</p>
+        <button type="button" class="btn primary big" id="pick"><svg><use href="#i-plus"/></svg><span data-i18n="pick">Wybierz zdjęcia</span></button>
+        <p class="drop-h" data-i18n="dropH">albo wklej ze schowka (Ctrl+V)</p>
+        <p class="drop-priv" id="priv"><span aria-hidden="true">🔒</span> <span data-i18n="dropPriv">Twoje pliki nie opuszczają urządzenia</span></p>
+      </div>
+      <input type="file" id="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.avif,.gif,.heic,.heif" hidden>
+    </section>
+
+    <section class="card" id="list-card" aria-labelledby="h-list" hidden>
+      <div class="card-h">
+        <h2 id="h-list"><span data-i18n="listH">Zdjęcia</span> <span class="count" id="count"></span></h2>
+        <button type="button" class="btn small ghost danger-t" id="clear"><svg><use href="#i-trash"/></svg><span data-i18n="clear">Usuń wszystkie</span></button>
+      </div>
+      <ul class="list" id="list" aria-labelledby="h-list"></ul>
+      <p class="hint" id="total"></p>
+    </section>
+
+    <section class="card" id="detail" aria-labelledby="d-name" hidden>
+      <div class="card-h">
+        <h2 id="d-name" class="d-name"></h2>
+        <span class="chip own" id="d-own" hidden data-i18n="ownChip">własne ustawienia</span>
+      </div>
+      <div class="cmp" id="cmp">
+        <img id="cmp-before" alt="" draggable="false">
+        <div class="cmp-after" id="cmp-after-wrap"><img id="cmp-after" alt="" draggable="false"></div>
+        <div class="cmp-line" id="cmp-line" aria-hidden="true"><i></i></div>
+        <span class="cmp-tag l" data-i18n="before">Przed</span>
+        <span class="cmp-tag r" data-i18n="after">Po</span>
+        <div class="cmp-busy" id="cmp-busy" hidden><span class="spin" aria-hidden="true"></span><span data-i18n="working">Przetwarzanie…</span></div>
+        <input type="range" class="cmp-r" id="cmp-r" min="0" max="100" value="50" step="1" aria-label="Porównanie przed i po" data-i18n-al="cmpL">
+      </div>
+      <div class="stats" id="d-stats" aria-live="polite"></div>
+      <div class="notices" id="d-notes" aria-live="polite"></div>
+      <h3 class="sep" data-i18n="exifH">Metadane w pliku</h3>
+      <div id="d-exif"></div>
+      <div class="row2">
+        <button type="button" class="btn primary" id="d-dl"><svg><use href="#i-download"/></svg><span data-i18n="dlOne">Pobierz ten plik</span></button>
+        <button type="button" class="btn" id="d-custom"><svg><use href="#i-sliders"/></svg><span data-i18n="custom">Ustawienia tylko dla tego pliku</span></button>
+      </div>
+    </section>
+  </div>
+
+  <aside class="card panel" id="panel" aria-labelledby="h-set" hidden>
+    <h2 id="h-set" class="sr-only" data-i18n="setH">Ustawienia</h2>
+    <fieldset class="seg scope" id="scope">
+      <legend data-i18n="scopeL">Ustawienia dla</legend>
+      <label><input type="radio" name="scope" value="all"><span data-i18n="scopeAll">wszystkich plików</span></label>
+      <label><input type="radio" name="scope" value="one"><span><span data-i18n="scopeOne">tego pliku:</span> <b id="scope-name"></b></span></label>
+    </fieldset>
+    <p class="hint top" id="scope-info"></p>
+    <button type="button" class="btn small wide" id="scope-reset" hidden data-i18n="scopeReset">Wróć do ustawień wspólnych</button>
+
+    <h3 class="sep" data-i18n="fmtH">Format</h3>
+    <fieldset class="seg" id="fmt">
+      <legend class="sr-only" data-i18n="fmtH">Format</legend>
+      <label><input type="radio" name="fmt" value="jpeg"><span>JPG</span></label>
+      <label><input type="radio" name="fmt" value="png"><span>PNG</span></label>
+      <label><input type="radio" name="fmt" value="webp"><span>WebP</span></label>
+      <label id="fmt-avif" hidden><input type="radio" name="fmt" value="avif"><span>AVIF</span></label>
+    </fieldset>
+    <p class="hint top" id="fmt-note"></p>
+    <div class="row" id="bg-row" hidden>
+      <label class="row" for="bg"><input type="color" id="bg" value="#ffffff"><span data-i18n="bgL">Tło zamiast przezroczystości</span></label>
+      <button type="button" class="btn small ghost" data-bg="#ffffff" data-i18n="bgWhite">białe</button>
+      <button type="button" class="btn small ghost" data-bg="#000000" data-i18n="bgBlack">czarne</button>
+    </div>
+
+    <h3 class="sep" data-i18n="cmpH">Kompresja</h3>
+    <fieldset class="seg" id="mode">
+      <legend class="sr-only" data-i18n="cmpH">Kompresja</legend>
+      <label><input type="radio" name="mode" value="quality"><span data-i18n="modeQ">jakość</span></label>
+      <label><input type="radio" name="mode" value="target"><span data-i18n="modeT">zmieść w rozmiarze</span></label>
+    </fieldset>
+    <div class="field" id="q-row">
+      <label for="q"><span data-i18n="qL">Jakość</span><output id="q-o" for="q"></output></label>
+      <input type="range" id="q" min="1" max="100" step="1">
+      <p class="hint" data-i18n="qHint">75–85 to zwykle niewidoczna różnica przy dużo mniejszym pliku.</p>
+    </div>
+    <div class="field" id="t-row" hidden>
+      <label for="t-val" data-i18n="tL">Maksymalna waga pliku</label>
+      <div class="size-row">
+        <input type="number" id="t-val" min="0.01" step="any" inputmode="decimal">
+        <select id="t-unit" aria-label="Jednostka" data-i18n-al="unitL"><option value="KB">KB</option><option value="MB">MB</option></select>
+      </div>
+      <div class="chips" id="t-presets"><button type="button" class="btn small" data-t="200,KB">200 KB</button><button type="button" class="btn small" data-t="500,KB">500 KB</button><button type="button" class="btn small" data-t="1,MB">1 MB</button><button type="button" class="btn small" data-t="2,MB">2 MB</button></div>
+      <p class="hint" id="t-hint" data-i18n="tHint">PixTrim dobierze najwyższą jakość, która się zmieści, a w razie potrzeby zmniejszy rozdzielczość.</p>
+    </div>
+    <p class="hint" id="png-note" hidden data-i18n="pngNote">PNG jest bezstratny – nie ma suwaka jakości. Wagę zmniejszysz zmianą rozmiaru albo innym formatem.</p>
+
+    <h3 class="sep" data-i18n="rsH">Rozmiar</h3>
+    <label class="check"><input type="checkbox" id="rs-on"><span data-i18n="rsOn">Zmień rozmiar</span></label>
+    <div id="rs-box" hidden>
+      <fieldset class="seg" id="rs-by">
+        <legend class="sr-only" data-i18n="rsBy">Jednostka</legend>
+        <label><input type="radio" name="rsby" value="px"><span data-i18n="rsPx">piksele</span></label>
+        <label><input type="radio" name="rsby" value="pct"><span data-i18n="rsPct">procent</span></label>
+      </fieldset>
+      <div id="rs-px-row">
+        <div class="wh">
+          <div class="field"><label for="rs-w" data-i18n="rsW">Szerokość</label><input type="number" id="rs-w" min="1" max="20000" step="1" inputmode="numeric" placeholder="auto"></div>
+          <button type="button" class="icon-btn lockbtn" id="rs-lock" aria-pressed="true" aria-label="Zachowaj proporcje" data-i18n-al="rsLock" title="Zachowaj proporcje" data-i18n-title="rsLock"><svg><use href="#i-lock"/></svg></button>
+          <div class="field"><label for="rs-h" data-i18n="rsH2">Wysokość</label><input type="number" id="rs-h" min="1" max="20000" step="1" inputmode="numeric" placeholder="auto"></div>
+        </div>
+        <label class="check" id="rs-crop-l" hidden><input type="checkbox" id="rs-crop"><span data-i18n="rsCrop">Przytnij do proporcji (zamiast rozciągać)</span></label>
+      </div>
+      <div class="field" id="rs-pct-row" hidden>
+        <label for="rs-pct"><span data-i18n="rsPctL">Skala</span><output id="rs-pct-o" for="rs-pct"></output></label>
+        <input type="range" id="rs-pct" min="5" max="200" step="5">
+      </div>
+      <p class="sub-h" data-i18n="rsPresets">Gotowe rozmiary</p>
+      <div class="chips" id="rs-presets">
+        <button type="button" class="btn small" data-rs="fhd">Full HD 1920</button>
+        <button type="button" class="btn small" data-rs="hd">1280</button>
+        <button type="button" class="btn small" data-rs="avatar"><span data-i18n="rsAvatar">Awatar</span>&nbsp;512×512</button>
+        <button type="button" class="btn small" data-rs="ig">Instagram 1080</button>
+      </div>
+      <label class="check"><input type="checkbox" id="rs-enlarge"><span data-i18n="rsEnlarge">Pozwól powiększać ponad oryginał</span></label>
+      <p class="hint" id="rs-info" aria-live="polite"></p>
+    </div>
+
+    <h3 class="sep" data-i18n="metaH">Metadane</h3>
+    <label class="check"><input type="checkbox" id="strip"><span data-i18n="strip">Usuń metadane (EXIF, lokalizacja GPS, model aparatu)</span></label>
+    <p class="hint" id="strip-info"></p>
+
+    <div class="batch">
+      <div class="prog" id="prog" hidden>
+        <progress id="prog-bar" max="100" value="0"></progress>
+        <span id="prog-t" aria-live="polite"></span>
+      </div>
+      <p class="hint save-sum" id="sum" aria-live="polite"></p>
+      <button type="button" class="btn primary wide big" id="zip"><svg><use href="#i-zip"/></svg><span data-i18n="zip">Pobierz wszystko (ZIP)</span></button>
+    </div>
+  </aside>
+</main>
+
+<section class="wrap info" aria-labelledby="h-why">
+  <h2 id="h-why" data-i18n="whyH">Dlaczego PixTrim</h2>
+  <div class="cols">
+    <div class="card"><h3><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="why1H">Pliki zostają na urządzeniu</span></h3><p data-i18n="why1P">Zdjęcia nie są nigdzie wysyłane – dekoduje i koduje je Twoja przeglądarka. Nie ma serwera, analityki, ciasteczek ani reklam.</p></div>
+    <div class="card"><h3><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-i18n="why2H">Widzisz, co zdradza zdjęcie</span></h3><p data-i18n="why2P">Przed zapisem pokazujemy metadane: model telefonu, datę i lokalizację GPS. Domyślnie wszystko usuwamy, a zdjęcie zostaje prawidłowo obrócone.</p></div>
+    <div class="card"><h3><svg aria-hidden="true"><use href="#i-plane"/></svg><span data-i18n="why3H">Działa bez internetu</span></h3><p data-i18n="why3P">Po pierwszym otwarciu PixTrim działa offline – także po dodaniu do ekranu głównego telefonu.</p></div>
+  </div>
+</section>
+
+<section class="wrap info" aria-labelledby="faq">
+  <h2 id="faq" data-i18n="faqH">Najczęstsze pytania</h2>
+  <div class="faq">
+    <details><summary data-i18n="faq1q">Jak zamienić HEIC z iPhone’a na JPG?</summary><p data-i18n="faq1a">Wrzuć pliki .heic, wybierz format JPG i kliknij „Pobierz wszystko (ZIP)”. Jeśli przeglądarka nie umie sama odczytać HEIC, PixTrim jednorazowo wczyta z tej strony dekoder libheif (ok. 1,5 MB) i przekonwertuje zdjęcia na Twoim urządzeniu.</p></details>
+    <details><summary data-i18n="faq2q">Jak zmniejszyć zdjęcie do 1 MB?</summary><p data-i18n="faq2a">W sekcji „Kompresja” wybierz „zmieść w rozmiarze” i wpisz 1 MB. PixTrim wyszukiwaniem binarnym znajdzie najwyższą jakość, która się mieści, a gdy to nie wystarczy – zmniejszy rozdzielczość. Wynik i użytą jakość zobaczysz przy każdym pliku.</p></details>
+    <details><summary data-i18n="faq3q">Co to są metadane EXIF i dlaczego warto je usuwać?</summary><p data-i18n="faq3a">To dane zapisane w pliku przez aparat lub telefon: model urządzenia, data i godzina, a często dokładne współrzędne GPS miejsca, w którym zrobiono zdjęcie. Udostępniając zdjęcie z domu, możesz zdradzić swój adres. PixTrim pokazuje te dane i domyślnie je usuwa.</p></details>
+    <details><summary data-i18n="faq4q">Który format wybrać?</summary><p data-i18n="faq4a">JPG – zdjęcia, wszędzie działa. PNG – grafiki, zrzuty ekranu i przezroczystość (bezstratny, większy). WebP – mniejszy niż JPG przy tej samej jakości, z przezroczystością. AVIF – zwykle najmniejszy, ale nie każda przeglądarka umie go zapisać (wtedy opcja jest ukryta).</p></details>
+    <details><summary data-i18n="faq5q">Czy moje zdjęcia są gdzieś wysyłane?</summary><p data-i18n="faq5a">Nie. Wszystko dzieje się w Twojej przeglądarce (Web Worker), a polityka bezpieczeństwa strony (CSP) blokuje połączenia z innymi adresami. Link do mapy przy lokalizacji GPS otwiera OpenStreetMap dopiero po kliknięciu.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><span class="wm small">PixTrim</span> · <span data-i18n="footFree">darmowy i otwarty (MIT)</span> · <a href="https://github.com/Grayekk/pixtrim" data-i18n="footSrc">kod źródłowy</a></span>
+    <span><span data-i18n="footBy">Zrobione przez</span> <a href="https://grayekk.github.io/">Grayekk</a> · <a href="https://grayekk.github.io/ownpdf/">OwnPDF</a> · <a href="https://grayekk.github.io/owngif/">OwnGIF</a></span>
+  </div>
+</footer>
+
+<div class="drop-overlay" id="drop-overlay" aria-hidden="true" hidden><div><svg><use href="#i-upload"/></svg><p data-i18n="dropOver">Upuść, żeby dodać zdjęcia</p></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="text-align:center;padding:20px">PixTrim wymaga włączonego JavaScriptu. / PixTrim needs JavaScript.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
